@@ -788,6 +788,9 @@ $('#login-form').onsubmit = async (e) => {
     const d = await api('/api/public');
     $('#login-title').textContent = d.title;
     document.title = d.title;
+    if (d.login_hint) {
+      $('#login-hint').innerHTML = `Acesso inicial: <b>${esc(d.login_hint)}</b>`;
+    }
   } catch { /* usa título padrão */ }
   // já autenticado?
   try {

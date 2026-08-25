@@ -559,7 +559,10 @@ async function apiMe(_req, res, _body, _params, session) {
   });
 }
 async function apiPublic(_req, res) {
-  sendJSON(res, 200, { title: setting('title', 'Painel Gestor') });
+  sendJSON(res, 200, {
+    title: setting('title', 'Painel Gestor'),
+    login_hint: setting('login_hint', 'admin / admin123 · cliente / 123456'),
+  });
 }
 
 // ---------------------------------------------------------------- rotas

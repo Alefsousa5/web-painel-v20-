@@ -1,6 +1,10 @@
 # Dados locais do painel (banco SQLite) — não versionar
 data/
 
+# Credenciais reais — NUNCA versionar
+scripts/credentials.env
+*.credentials
+
 node_modules/
 *.log
 .DS_Store

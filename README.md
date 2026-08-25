@@ -10,7 +10,7 @@ Requisito: **Node.js 22.5+** (por causa do módulo embutido `node:sqlite`).
 
 ---
 
-## 🚀 Como rodar
+## 🚀 Como rodar (local)
 
 ```bash
 node server.js
@@ -27,6 +27,68 @@ node server.js
 | Demo  | `cliente` | `123456`  | Cliente com validade de 30 dias e limite 3  |
 
 > ⚠️ Troque a senha do administrador em **Configurações** antes de expor o painel.
+
+---
+
+## 📦 Deploy em VPS (com todas as credenciais)
+
+Há dois scripts em `scripts/` para colocar o painel no ar numa VPS:
+
+### Opção A — Deploy remoto (da sua máquina, recomendado)
+
+```bash
+# 1) crie o arquivo de credenciais
+cp scripts/credentials.env.example scripts/credentials.env
+nano scripts/credentials.env   # IP da VPS, porta SSH, root, senha, porta do painel...
+
+# 2) rode o deploy
+bash scripts/deploy.sh
+```
+
+O deploy:
+1. Conecta na VPS via SSH (senha com `sshpass`, ou chave com `VPS_KEY=...`)
+2. Envia os arquivos do painel para `/root/painel-src`
+3. Executa o instalador na VPS (veja abaixo)
+4. Mostra **todas as credenciais** no final
+
+Rode de novo a qualquer momento para **atualizar** o painel na VPS.
+
+### Opção B — Instalar direto na VPS
+
+Copie o projeto para a VPS (git clone ou scp) e rode como root:
+
+```bash
+cd web-painel-v20-
+bash scripts/setup-vps.sh
+```
+
+### O que o instalador (`setup-vps.sh`) faz
+
+1. Instala **Node.js 22** se não houver (Debian/Ubuntu/RHEL via NodeSource)
+2. Cria o usuário de sistema `painel` e instala em `/opt/painel-gestor`
+3. Grava as credenciais em `/etc/painel-gestor.env` (`chmod 600`, só root lê)
+4. Cria o **serviço systemd** `painel-gestor` (sobe com a VPS, reinicia se cair)
+5. Libera a porta no `ufw` (se ativo) e verifica o painel
+6. Gera/aceita a **senha do admin** (vazio = gera uma forte) e mostra tudo
+
+Variáveis do instalador: `PANEL_PORT` (3000) · `ADMIN_USER` (admin) ·
+`ADMIN_PASS` (vazio = gera) · `PANEL_DIR` (/opt/painel-gestor) ·
+`SERVICE_NAME` (painel-gestor) · `SOURCE_DIR` / `REPO_URL` (origem dos arquivos).
+
+### Credenciais geradas
+
+| Onde | Conteúdo |
+|---|---|
+| Terminal (final do deploy) | URL, admin, senha, demo |
+| `/etc/painel-gestor.env` (na VPS) | `PORT`, `PANEL_ADMIN_USER`, `PANEL_ADMIN_PASS` |
+| `/root/painel-gestor.credentials` (na VPS, `chmod 600`) | todas as credenciais em um arquivo |
+| Tela de login do painel | mostra o acesso inicial criado na instalação |
+
+Gestão do serviço: `systemctl status|restart|stop painel-gestor` ·
+logs ao vivo: `journalctl -u painel-gestor -f`
+
+> 📌 Lembre de liberar a porta do painel no **security group** do provedor
+> (AWS, GCP, DigitalOcean...) — o firewall interno (ufw) o script já cuida.
 
 ---
 
