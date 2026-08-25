@@ -56,6 +56,8 @@ usage() {
 Variáveis:
   PANEL_SRC=/caminho   pasta do painel (padrão: detecção automática)
   REPO=owner/repo      repositório do GitHub (quando a pasta não é encontrada)
+  BRANCH=main          branch do repositório
+  GITHUB_TOKEN=ghp_... token do GitHub (repos privados)
   PORT=8080            porta do painel (usado no install)
 USAGE
 }
@@ -106,12 +108,15 @@ find_source() {
     fi
   fi
   if [ -z "$src" ]; then
-    info "Pasta do painel não encontrada — clonando de https://github.com/$REPO"
+    local branch="${BRANCH:-main}"
+    local clone_url="https://github.com/$REPO.git"
+    [ -n "${GITHUB_TOKEN:-}" ] && clone_url="https://x-access-token:${GITHUB_TOKEN}@github.com/$REPO.git"
+    info "Pasta do painel não encontrada — clonando $REPO (branch: $branch)"
     command -v git >/dev/null 2>&1 || die "git não encontrado. Instale o git ou copie a pasta ssh-panel/ para a VPS (PANEL_SRC=/caminho)."
     local tmp
     tmp="$(mktemp -d)"
-    git clone --quiet --depth 1 "https://github.com/$REPO.git" "$tmp/repo" \
-      || die "Falha no clone. Verifique o REPO=$REPO e a conexão, ou copie a pasta ssh-panel/ para a VPS."
+    git clone --quiet --depth 1 --branch "$branch" "$clone_url" "$tmp/repo" \
+      || die "Falha no clone. Verifique REPO=$REPO, BRANCH=$branch${GITHUB_TOKEN:+, GITHUB_TOKEN} e a conexão, ou copie a pasta ssh-panel/ para a VPS."
     if [ -d "$tmp/repo/ssh-panel" ]; then
       src="$tmp/repo/ssh-panel"
     else
@@ -388,6 +393,10 @@ cmd_install() {
   info "Executando o instalador..."
   echo
   ( cd "$src" && bash install.sh )
+  # mantém uma cópia do gerenciador junto do painel instalado
+  install -m 755 "$0" "$APP_DIR/gerenciador.sh" 2>/dev/null \
+    || warn "Não consegui copiar o gerenciador para $APP_DIR"
+  ok "Gerenciador copiado para $APP_DIR/gerenciador.sh (use para gerenciar depois)"
 }
 
 cmd_update() {

@@ -10,6 +10,26 @@ Painel web de administração para VPS **Ubuntu 20.04 / 22.04 / 24.04**.
 
 ## 🚀 Instalação
 
+### Opção 0 — Linha mágica (VPS limpa, 1 comando)
+
+Na VPS vazia, cole isto (troque o token se o repositório for privado):
+
+```bash
+export GITHUB_TOKEN="seu-token-do-github"   # repositório privado
+sudo apt-get update -qq && sudo apt-get install -y -qq curl git && \
+curl -sSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://raw.githubusercontent.com/Alefsousa5/web-painel-v20-/arena/01a03a16-web-painel-v20/scripts/gerenciador.sh" \
+  -o /tmp/gerenciador.sh && \
+GITHUB_TOKEN="$GITHUB_TOKEN" BRANCH="arena/01a03a16-web-painel-v20" bash /tmp/gerenciador.sh install
+```
+
+Ele: instala `curl`/`git` via apt → baixa o `gerenciador.sh` do GitHub →
+o gerenciador clona o projeto (com o token), **gera o `install.sh`** e instala
+tudo. Ao final, o gerenciador fica em `/opt/ssh-panel/gerenciador.sh`.
+
+> Se o código já estiver na branch `main` (após merge), use `main` no URL do
+> `curl` e remova `BRANCH=...`.
+
 ### Opção A — Gerenciador único (recomendado)
 
 O `scripts/gerenciador.sh` (na raiz do repositório) é um script **único e universal**
