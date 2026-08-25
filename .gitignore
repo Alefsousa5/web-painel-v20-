@@ -1,0 +1,6 @@
+# Dados locais do painel (banco SQLite) — não versionar
+data/
+
+node_modules/
+*.log
+.DS_Store

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel Gestor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ===================== LOGIN ===================== -->
+  <div id="login" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="login-logo">⚡</div>
+      <h1 id="login-title">Painel Gestor</h1>
+      <p class="muted center">Gerenciamento de usuários e servidores VPS</p>
+      <form id="login-form">
+        <label>Usuário
+          <input id="login-user" required autocomplete="username" placeholder="ex.: admin">
+        </label>
+        <label>Senha
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="sua senha">
+        </label>
+        <div id="login-error" class="alert alert-error hidden"></div>
+        <button class="btn btn-primary btn-block" type="submit">Entrar no painel</button>
+      </form>
+      <p class="muted small center" id="login-hint">
+        Primeiro acesso: <b>admin / admin123</b> · Usuário de demonstração: <b>cliente / 123456</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== APLICATIVO ===================== -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <span id="brand-name">Painel Gestor</span>
+      </div>
+      <nav id="nav"></nav>
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar" id="chip-avatar">A</div>
+          <div class="chip-text">
+            <div id="chip-name">—</div>
+            <div class="muted small" id="chip-role">—</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-logout" title="Sair do painel">Sair ⏻</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="topbar-right" id="topbar-right"></div>
+      </header>
+      <section class="content" id="view"></section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
