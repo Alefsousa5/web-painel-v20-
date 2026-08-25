@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Usuários SSH{% endblock %}
+{% block page_title %}👥 Gerenciamento SSH{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <h3>Usuários SSH <span class="muted">({{ users|length }})</span></h3>
+  <a class="btn btn-primary" href="{{ url_for('user_create') }}">＋ Criar usuário SSH</a>
+</div>
+
+<div class="table-wrap"><table>
+  <thead>
+    <tr>
+      <th>Usuário</th><th>Home</th><th>Shell</th><th>Status</th>
+      <th>Validade</th><th>Limite conexões</th><th>Sessão</th><th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td class="cell-name">{{ u.username }}</td>
+      <td class="mono">{{ u.home }}</td>
+      <td class="mono">{{ u.shell }}</td>
+      <td>
+        {% if u.locked %}<span class="pill pill-err">Bloqueado</span>
+        {% else %}<span class="pill pill-ok">Ativo</span>{% endif %}
+      </td>
+      <td>{% if u.expire %}{{ u.expire }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      <td>{{ u.limit if u.limit else '<span class="muted">sem limite</span>' }}</td>
+      <td>
+        {% if u.username in active %}<span class="pill pill-info">conectado</span>
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
+      <td class="actions">
+        <a class="btn btn-sm" href="{{ url_for('user_edit', name=u.username) }}">✏️ Editar</a>
+        {% if u.locked %}
+          <form method="post" action="{{ url_for('user_unlock', name=u.username) }}">
+            {{ csrf_field() }}
+            <button class="btn btn-sm btn-ok" type="submit">🔓 Desbloquear</button>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('user_lock', name=u.username) }}">
+            {{ csrf_field() }}
+            <button class="btn btn-sm" type="submit">🔒 Bloquear</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('user_delete', name=u.username) }}"
+              onsubmit="return confirm('Excluir o usuário {{ u.username }}? O diretório home também será removido.');"
+              style="display:inline">
+          {{ csrf_field() }}
+          <input type="hidden" name="remove_home" value="1">
+          <button class="btn btn-sm btn-danger" type="submit">🗑</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8"><div class="empty">Nenhum usuário SSH encontrado (uid ≥ 1000)</div></td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

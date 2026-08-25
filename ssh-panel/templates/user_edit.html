@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Editar {{ user.username }}{% endblock %}
+{% block page_title %}✏️ Editar usuário — {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <ul class="list-plain" style="margin-bottom:16px">
+    <li><span class="muted">Usuário</span><b>{{ user.username }}</b></li>
+    <li><span class="muted">Home</span><b class="mono">{{ user.home }}</b></li>
+    <li><span class="muted">Shell</span><b class="mono">{{ user.shell }}</b></li>
+    <li><span class="muted">Status</span>
+      {% if user.locked %}<span class="pill pill-err">Bloqueado</span>{% else %}<span class="pill pill-ok">Ativo</span>{% endif %}
+    </li>
+  </ul>
+
+  <form method="post" action="{{ url_for('user_update', name=user.username) }}" class="form-grid">
+    {{ csrf_field() }}
+    <label>Nova senha
+      <input name="password" type="password" minlength="6" placeholder="vazio = manter a atual" autocomplete="new-password">
+      <span class="hint">Mínimo de 6 caracteres</span>
+    </label>
+    <label>Validade da conta
+      <input name="expire" type="date" value="{{ user.expire or '' }}">
+      <span class="hint">Vazio = sem expiração</span>
+    </label>
+    <label>Limite de conexões simultâneas
+      <input name="limit" type="number" min="0" max="100" value="{{ user.limit or 0 }}">
+      <span class="hint">0 = sem limite</span>
+    </label>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('users') }}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Salvar alterações</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

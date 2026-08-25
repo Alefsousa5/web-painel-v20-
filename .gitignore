@@ -1,5 +1,9 @@
-# Dados locais do painel (banco SQLite) — não versionar
+# Dados locais dos painéis (banco SQLite) — não versionar
 data/
+ssh-panel/database/
+ssh-panel/venv/
+__pycache__/
+*.pyc
 
 # Credenciais reais — NUNCA versionar
 scripts/credentials.env

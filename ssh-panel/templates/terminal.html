@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Terminal{% endblock %}
+{% block page_title %}⌨️ Terminal{% endblock %}
+
+{% block content %}
+<div class="card term-card">
+  <div class="term-head">
+    <span>Terminal administrativo — somente comandos permitidos</span>
+    <span class="muted small" id="term-state">pronto</span>
+  </div>
+  <div class="term-suggest">
+    {% for s in ['uptime', 'free -m', 'df -h', 'ps aux', 'ss -tulpn', 'w', 'journalctl -n 30'] %}
+      <button class="chip" type="button" data-cmd="{{ s }}">{{ s }}</button>
+    {% endfor %}
+  </div>
+  <pre id="term-out" class="term-out">SSH Web Panel — terminal web
+Digite um comando e pressione Enter. O resultado aparece em tempo real.</pre>
+  <div class="term-input">
+    <span class="prompt">vps:~$</span>
+    <input id="term-cmd" autocomplete="off" spellcheck="false" placeholder="ex.: free -m">
+  </div>
+</div>
+
+<div class="card">
+  <h3>📋 Comandos permitidos</h3>
+  <ul class="grid grid-2 cmd-list">
+    {% for label in allowed %}
+      <li class="mono small">✓ {{ label }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/terminal.js') }}"></script>
+{% endblock %}

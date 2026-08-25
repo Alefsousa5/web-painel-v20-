@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Segurança{% endblock %}
+{% block page_title %}🛡️ Segurança{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3>🔐 Senha do administrador</h3>
+    <form method="post" action="{{ url_for('settings_password') }}" class="form-grid">
+      {{ csrf_field() }}
+      <label>Senha atual
+        <input name="current_password" type="password" required autocomplete="current-password">
+      </label>
+      <label>Nova senha
+        <input name="new_password" type="password" minlength="6" required autocomplete="new-password">
+      </label>
+      <label>Confirmar nova senha
+        <input name="confirm" type="password" minlength="6" required autocomplete="new-password">
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Alterar senha</button>
+      </div>
+    </form>
+
+    <div class="divider"></div>
+
+    <h3> Proteções ativas</h3>
+    <ul class="muted small" style="line-height:1.9; margin:0; padding-left:18px">
+      <li>Senhas com hash <code>pbkdf2</code> (nunca em texto puro)</li>
+      <li>Sessão assinada, cookie <code>HttpOnly</code> + <code>SameSite=Lax</code></li>
+      <li>Token <code>CSRF</code> em todos os formulários</li>
+      <li>Limitação de login: 8 tentativas / minuto / IP</li>
+      <li>Painel roda como usuário <b>sshpanel</b> (não-root) via systemd</li>
+      <li>Sudoers restrito: só os comandos de administração</li>
+      <li>Registro de auditoria de todas as ações</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🧱 Firewall básico (ufw)</h3>
+    <pre class="fw-status">{{ fw_text }}</pre>
+    <div class="grid" style="gap:10px">
+      <form method="post" action="{{ url_for('settings_firewall') }}"
+            onsubmit="return confirm('Habilitar o firewall? O padrão do ufw é negar conexões de entrada (SSH já está liberado).')">
+        {{ csrf_field() }}
+        <input type="hidden" name="action" value="enable">
+        <button class="btn btn-primary btn-block" type="submit">🧱 Habilitar ufw</button>
+      </form>
+      <form method="post" action="{{ url_for('settings_firewall') }}">
+        {{ csrf_field() }}
+        <input type="hidden" name="action" value="allow_ssh">
+        <button class="btn btn-block" type="submit">🔓 Permitir SSH (porta {{ ssh_port }}/tcp)</button>
+      </form>
+      <form method="post" action="{{ url_for('settings_firewall') }}">
+        {{ csrf_field() }}
+        <input type="hidden" name="action" value="allow_panel">
+        <button class="btn btn-block" type="submit">🌐 Permitir painel (porta {{ port }}/tcp)</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📜 Registro de ações administrativas <span class="muted small">(últimas 50)</span></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Data/Hora</th><th>Admin</th><th>Ação</th><th>Detalhe</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for a in recent %}
+      <tr>
+        <td class="muted mono small">{{ a.criado_em }}</td>
+        <td class="cell-name">{{ a.admin }}</td>
+        <td><span class="badge-role">{{ a.action }}</span></td>
+        <td class="muted">{{ a.detail or '' }}</td>
+        <td class="mono muted small">{{ a.ip or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5"><div class="empty">Sem ações registradas</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

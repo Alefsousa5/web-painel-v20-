@@ -1,0 +1,22 @@
+[Unit]
+Description=SSH Web Panel (Flask)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sshpanel
+Group=sshpanel
+WorkingDirectory=/opt/ssh-panel
+EnvironmentFile=/etc/ssh-panel/panel.env
+ExecStart=/opt/ssh-panel/venv/bin/python /opt/ssh-panel/app.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+# Hardening leve (o processo usa sudo apenas para os comandos do sudoers)
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Criar usuário SSH{% endblock %}
+{% block page_title %}➕ Criar usuário SSH{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <form method="post" action="{{ url_for('user_create_post') }}" class="form-grid">
+    {{ csrf_field() }}
+    <label>Nome do usuário
+      <input name="username" required minlength="2" maxlength="32" pattern="[a-z_][a-z0-9_-]*"
+             placeholder="ex.: deploy" required>
+      <span class="hint">2–32 caracteres: letras minúsculas, números, <code>_</code> e <code>-</code> (começa por letra ou <code>_</code>)</span>
+    </label>
+    <label>Senha
+      <input name="password" type="password" minlength="6" placeholder="vazio = gerar senha forte" autocomplete="new-password">
+      <span class="hint">Deixe em branco para gerar automaticamente (será mostrada uma única vez)</span>
+    </label>
+    <label>Validade da conta
+      <input name="expire" type="date" placeholder="">
+      <span class="hint">Data em que a conta expira (vazio = sem expiração)</span>
+    </label>
+    <label>Limite de conexões simultâneas
+      <input name="limit" type="number" min="0" max="100" value="0">
+      <span class="hint">0 = sem limite (usado via pam_limits)</span>
+    </label>
+    <label>Shell
+      <select name="shell">
+        <option value="/bin/bash" selected>bash</option>
+        <option value="/bin/sh">sh</option>
+        <option value="/usr/sbin/nologin">nologin (sem login)</option>
+      </select>
+    </label>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('users') }}">Cancelar</a>
+      <button class="btn btn-primary" type="submit">Criar usuário</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

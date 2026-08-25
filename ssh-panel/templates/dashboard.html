@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 Dashboard{% endblock %}
+
+{% block content %}
+{% if not privileged %}
+  <div class="alert alert-warn">
+    ⚠️ Rodando sem privilégios (sudo). Para gerenciar usuários SSH, energia e firewall,
+    instale na VPS com <code>sudo ./install.sh</code>.
+  </div>
+{% endif %}
+
+<div class="grid grid-4">
+  <div class="card stat">
+    <span class="stat-label"><span class="stat-icon">🟢</span> Status da VPS</span>
+    <span class="stat-value" id="m-status"><span class="pill pill-ok">Online</span></span>
+    <span class="stat-sub" id="m-host">—</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label"><span class="stat-icon">⚡</span> CPU</span>
+    <span class="stat-value" id="m-cpu">—</span>
+    <div class="bar big"><i id="m-cpu-bar" style="width:0%"></i></div>
+    <span class="stat-sub" id="m-load">—</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label"><span class="stat-icon">🧠</span> RAM</span>
+    <span class="stat-value" id="m-ram">—</span>
+    <div class="bar big"><i id="m-ram-bar" style="width:0%"></i></div>
+    <span class="stat-sub" id="m-ram-sub">—</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label"><span class="stat-icon">💾</span> Disco</span>
+    <span class="stat-value" id="m-disk">—</span>
+    <div class="bar big"><i id="m-disk-bar" style="width:0%"></i></div>
+    <span class="stat-sub" id="m-disk-sub">—</span>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <div class="card stat">
+    <span class="stat-label">🕒 Uptime</span>
+    <span class="stat-value" id="m-uptime" style="font-size:1.25rem">—</span>
+    <span class="stat-sub">tempo ligado</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">🌐 IP público</span>
+    <span class="stat-value mono" id="m-ip-pub" style="font-size:1.2rem">—</span>
+    <span class="stat-sub" id="m-ip-loc">—</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">🐧 Sistema</span>
+    <span class="stat-value" id="m-os" style="font-size:1.05rem">—</span>
+    <span class="stat-sub" id="m-kernel">—</span>
+  </div>
+  <div class="card stat">
+    <span class="stat-label">🔗 SSH</span>
+    <span class="stat-value">porta {{ ssh_port }}</span>
+    <span class="stat-sub" id="m-ssh">—</span>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>👥 Sessões ativas <span class="muted small">(usuários conectados)</span></h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Usuário</th><th>TTY</th><th>Origem</th><th>Desde</th><th>Comando</th></tr></thead>
+      <tbody id="tb-sessions"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>📜 Ações administrativas recentes</h3>
+    {% if recent %}
+      <ul class="list-plain">
+        {% for a in recent %}
+          <li><span><b>{{ a.admin }}</b> · {{ a.action }}{% if a.detail %} — {{ a.detail }}{% endif %}</span>
+              <span class="muted small">{{ a.criado_em }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">Sem ações registradas ainda</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

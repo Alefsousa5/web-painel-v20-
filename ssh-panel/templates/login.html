@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · SSH Web Panel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%A5%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="login-logo">🖥️</div>
+    <h1>SSH Web Panel</h1>
+    <p class="muted center">Painel administrativo da VPS</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <label>Usuário
+        <input name="username" required autocomplete="username" autofocus>
+      </label>
+      <label>Senha
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <button class="btn btn-primary btn-block" type="submit">Entrar no painel</button>
+    </form>
+    <p class="muted small center">Acesso restrito ao administrador</p>
+  </div>
+</body>
+</html>

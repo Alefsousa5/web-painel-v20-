@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}VPS{% endblock %}
+{% block page_title %}🖥️ VPS{% endblock %}
+
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <h3>⚡ Energia do servidor</h3>
+    <p class="muted small">Estas ações afetam TODO o servidor (e as conexões SSH ativas).</p>
+    <div class="grid grid-2" style="gap:12px">
+      <form method="post" action="{{ url_for('vps_reboot') }}"
+            onsubmit="return confirm('Reiniciar o servidor agora?')">
+        {{ csrf_field() }}
+        <button class="btn btn-primary btn-block" type="submit">🔄 Reiniciar servidor</button>
+      </form>
+      <form method="post" action="{{ url_for('vps_poweroff') }}"
+            onsubmit="return confirm('DESLIGAR o servidor? Ele ficará OFFLINE até ser religado pelo provedor (ou pelo console).')">
+        {{ csrf_field() }}
+        <button class="btn btn-danger btn-block" type="submit">⏻ Desligar servidor</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>ℹ️ Informações do sistema</h3>
+    <ul class="list-plain">
+      <li><span class="muted">Hostname</span><b>{{ info.hostname }}</b></li>
+      <li><span class="muted">Sistema</span><b>{{ info.os or '—' }}</b></li>
+      <li><span class="muted">Kernel</span><b class="mono">{{ info.kernel }}</b></li>
+      <li><span class="muted">IP local</span><b class="mono">{{ info.local_ip }}</b></li>
+      <li><span class="muted">IP público</span><b class="mono">{{ info.public_ip or '—' }}</b></li>
+      <li><span class="muted">CPU</span><b>{{ info.cpus }} núcleos · {{ info.cpu }}% uso</b></li>
+      <li><span class="muted">RAM</span><b>{{ info.mem.used_mb }} / {{ info.mem.total_mb }} MB ({{ info.mem.percent }}%)</b></li>
+      <li><span class="muted">Disco (/)</span><b>{{ info.disk.used_gb }} / {{ info.disk.total_gb }} GB ({{ info.disk.percent }}%)</b></li>
+      <li><span class="muted">Uptime</span><b>{{ info.uptime }}</b></li>
+      <li><span class="muted">Carga</span><b class="mono">{{ info.loadavg['1'] }} / {{ info.loadavg['5'] }} / {{ info.loadavg['15'] }}</b></li>
+    </ul>
+    <div style="margin-top:14px">
+      <a class="btn btn-sm" href="{{ url_for('vps') }}">↻ Atualizar página</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🔌 Portas em uso</h3>
+  {% if ports_err %}
+    <div class="alert alert-warn">{{ ports_err }}</div>
+  {% else %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Protocolo</th><th>Estado</th><th>Endereço:porta</th><th>Remoto</th><th>Processo</th></tr></thead>
+      <tbody>
+        {% for p in ports %}
+        <tr>
+          <td class="mono">{{ p.proto }}</td>
+          <td class="mono">{{ p.state }}</td>
+          <td class="mono">{{ p.local }}</td>
+          <td class="mono muted">{{ p.peer }}</td>
+          <td class="mono small">{{ p.process or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty">Nenhuma porta listada</div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>🧩 Processos (top 30 por CPU)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Usuário</th><th>PID</th><th>CPU %</th><th>RAM %</th><th>Comando</th></tr></thead>
+    <tbody>
+      {% for p in procs %}
+      <tr>
+        <td>{{ p.user }}</td>
+        <td class="mono">{{ p.pid }}</td>
+        <td class="mono">{{ p.cpu }}</td>
+        <td class="mono">{{ p.mem }}</td>
+        <td class="mono small">{{ p.command[:120] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5"><div class="empty">Não foi possível listar processos</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
