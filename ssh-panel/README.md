@@ -8,11 +8,34 @@ Painel web de administração para VPS **Ubuntu 20.04 / 22.04 / 24.04**.
 - **Serviço:** systemd (usuário não-root `sshpanel` + sudoers restrito)
 - **Acesso:** `http://IP-DA-VPS:8080`
 
-## 🚀 Instalação (1 comando)
+## 🚀 Instalação
 
-Numa VPS Ubuntu limpa:
+### Opção A — Gerenciador único (recomendado)
+
+O `scripts/gerenciador.sh` (na raiz do repositório) é um script **único e universal**
+para **Ubuntu/Debian (apt) e RHEL/Alma/CentOS (dnf)**:
 
 ```bash
+# Na VPS (com a pasta do projeto copiada ou clonada):
+bash scripts/gerenciador.sh install    # localiza o painel, GERA o install.sh e instala tudo
+bash scripts/gerenciador.sh status     # status do serviço + URL
+bash scripts/gerenciador.sh logs       # logs (logs -f ao vivo)
+bash scripts/gerenciador.sh restart    # reinicia
+bash scripts/gerenciador.sh painel     # mostra URL e credenciais
+bash scripts/gerenciador.sh update     # atualiza os arquivos
+bash scripts/gerenciador.sh uninstall  # remove tudo
+```
+
+O comando `install` localiza a pasta do painel (ou clona do GitHub via
+`REPO=owner/repo`), **gera o `install.sh` universal** dentro dela e o executa —
+com sudoers, systemd, liberação de porta no ufw/firewalld e banner com credenciais.
+
+### Opção B — install.sh direto
+
+Com a pasta `ssh-panel/` completa na VPS:
+
+```bash
+cd ssh-panel
 chmod +x install.sh
 sudo ./install.sh
 ```
