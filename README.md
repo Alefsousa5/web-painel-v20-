@@ -92,6 +92,31 @@ logs ao vivo: `journalctl -u painel-gestor -f`
 
 ---
 
+## 📥 Credenciais via GitHub → VPS
+
+Quer guardar as credenciais (VPS + painéis) num repositório **privado** do GitHub
+e jogar tudo dentro da VPS com um comando? Use:
+
+```bash
+export GITHUB_REPO=seu-usuario/minhas-credenciais   # repo PRIVADO
+export GITHUB_TOKEN=ghp_xxxxxxxxxxxx                # PAT com escopo repo
+./scripts/gh-push-credentials.sh
+```
+
+O script:
+1. Baixa o arquivo do repo (padrão: `credentials.env` — use `GH_FILE=` para trocar)
+2. Lê os dados da conexão **do próprio arquivo** (VPS_IP, VPS_PORT, VPS_USER, VPS_PASS)
+3. Envia o arquivo para a VPS via SSH (padrão: `/root/vps-credentials.env`, permissão 600)
+4. Mostra resumo **sem exibir as senhas**
+
+Sem `GITHUB_TOKEN` ele usa as credenciais git já configuradas na máquina
+(credential helper / `gh auth`). Com `VPS_KEY=...` usa chave SSH em vez de senha.
+Modelo do arquivo: `scripts/github-credentials-template.env`.
+
+> ⚠️ O repositório de credenciais precisa ser **privado** — nunca use público.
+
+---
+
 ## 📋 O que o painel faz
 
 ### 👥 Usuários (gestão pelo admin)
