@@ -12,9 +12,9 @@ EnvironmentFile=/etc/ssh-panel/panel.env
 ExecStart=/opt/ssh-panel/venv/bin/python /opt/ssh-panel/app.py
 Restart=always
 RestartSec=3
-NoNewPrivileges=true
 PrivateTmp=true
-# Hardening leve (o processo usa sudo apenas para os comandos do sudoers)
+# Sem NoNewPrivileges: o processo precisa de sudo (setuid) para os
+# comandos do /etc/sudoers.d/ssh-panel — o painel continua não-root.
 ProtectSystem=full
 ProtectHome=true
 

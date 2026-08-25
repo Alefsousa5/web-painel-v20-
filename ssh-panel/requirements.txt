@@ -1,1 +1,3 @@
-Flask>=3.0,<4.0
+# Ubuntu 20.04 (Python 3.8) usa Flask 2.x; 22.04/24.04 usam 3.x
+Flask>=2.3,<3.0; python_version < "3.9"
+Flask>=3.0,<4.0; python_version >= "3.9"

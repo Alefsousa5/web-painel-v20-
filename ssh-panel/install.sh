@@ -45,20 +45,25 @@ ADMIN_USER="$(printf '%s' "$ADMIN_USER" | tr '[:upper:]' '[:lower:]')"
 [ -n "$ADMIN_PASS" ] || ADMIN_PASS="$(openssl rand -base64 18 | tr -dc 'a-zA-Z0-9' | head -c 16)"
 [ "${#ADMIN_PASS}" -ge 6 ] || die "ADMIN_PASS muito curta"
 
+# aviso se a porta já estiver ocupada
+if command -v ss >/dev/null 2>&1 && ss -tln 2>/dev/null | grep -q ":$PORT "; then
+  warn "A porta $PORT já está em uso. Se não for o painel antigo, instale com outra porta: PORT=8081 sudo ./install.sh"
+fi
+
 # ----------------------------- 1. atualização do Ubuntu -----------------------
 if [ "${SKIP_UPGRADE:-0}" != "1" ]; then
   info "Atualizando o Ubuntu (pacotes)..."
   export DEBIAN_FRONTEND=noninteractive
   apt-get update -qq
-  apt-get -y -qq upgrade
+  apt-get -y -qq upgrade || warn "Algum pacote falhou no upgrade — continuando a instalação"
 else
   warn "Pulando atualização do Ubuntu (SKIP_UPGRADE=1)"
 fi
 
-info "Instalando Python 3, venv, pip e curl..."
+info "Instalando Python 3, venv, pip, curl e sudo..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip curl
+apt-get install -y -qq python3 python3-venv python3-pip curl sudo
 ok "Dependências instaladas ($(python3 --version))"
 
 # ----------------------------- 2. usuário do painel ----------------------------
@@ -68,6 +73,9 @@ if ! id "$PANEL_USER" >/dev/null 2>&1; then
 fi
 
 # ----------------------------- 3. arquivos + venv ------------------------------
+# em reinstalação, para o serviço antigo antes de sobrescrever os arquivos
+systemctl stop ssh-panel 2>/dev/null || true
+
 info "Copiando o painel para $APP_DIR ..."
 mkdir -p "$APP_DIR"
 cp -r "$SRC_DIR/app.py" "$SRC_DIR/config.py" "$SRC_DIR/requirements.txt" \
@@ -78,7 +86,7 @@ mkdir -p "$APP_DIR/database"
 
 info "Criando venv e instalando dependências Python..."
 python3 -m venv "$APP_DIR/venv"
-"$APP_DIR/venv/bin/pip" install --quiet --upgrade pip
+"$APP_DIR/venv/bin/pip" install --quiet --upgrade pip || warn "pip não atualizou — continuando com a versão instalada"
 "$APP_DIR/venv/bin/pip" install --quiet -r "$APP_DIR/requirements.txt"
 chown -R "$PANEL_USER:$PANEL_USER" "$APP_DIR"
 ok "Painel copiado e dependências instaladas"
@@ -93,11 +101,13 @@ EOF
 chmod 600 /etc/ssh-panel/panel.env
 
 info "Criando o banco SQLite e o administrador..."
-sudo -u "$PANEL_USER" env SSH_PANEL_PORT="$PORT" SSH_PANEL_SECRET="$SECRET" \
+sudo -u "$PANEL_USER" env \
+  SSH_PANEL_PORT="$PORT" SSH_PANEL_SECRET="$SECRET" \
+  SSH_PANEL_ADMIN_USER="$ADMIN_USER" SSH_PANEL_ADMIN_PASS="$ADMIN_PASS" \
   "$APP_DIR/venv/bin/python" -c \
-  "import sys; sys.path.insert(0, '$APP_DIR');
-from services import db; db.init_db();
-db.create_admin_if_empty('$ADMIN_USER', '$ADMIN_PASS');
+  "import os, sys; sys.path.insert(0, '$APP_DIR')
+from services import db; db.init_db()
+db.create_admin_if_empty(os.environ['SSH_PANEL_ADMIN_USER'], os.environ['SSH_PANEL_ADMIN_PASS'])
 print('banco ok')"
 ok "Banco criado em $APP_DIR/database/panel.db"
 
@@ -126,11 +136,18 @@ systemctl enable --now ssh-panel
 ok "Serviço ssh-panel ativo (reinicia sozinho se cair)"
 
 # ----------------------------- 7. verificação ------------------------------------
-sleep 2
+sleep 3
 if curl -fsS "http://127.0.0.1:$PORT/login" >/dev/null 2>&1; then
   ok "Painel respondendo em http://127.0.0.1:$PORT"
 else
-  warn "O painel ainda não respondeu — verifique: journalctl -u ssh-panel -n 30"
+  warn "O painel não respondeu — mostrando os últimos logs:"
+  echo "────────────────────────────────────────────────────────"
+  systemctl status ssh-panel --no-pager -l 2>&1 | head -15 || true
+  echo "────────────────────────────────────────────────────────"
+  journalctl -u ssh-panel --no-pager -n 30 2>&1 | tail -30 || true
+  echo "────────────────────────────────────────────────────────"
+  warn "Causas comuns: porta $PORT já em uso (tente PORT=8081 sudo ./install.sh),
+       falha no apt/venv acima, ou firewall do provedor bloqueando a porta."
 fi
 
 # IP público para o banner
